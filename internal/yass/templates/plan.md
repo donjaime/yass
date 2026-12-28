@@ -12,7 +12,7 @@
 
 ## Pieces
 <!-- PR-sized pieces, each its own folder in here: `yass new "<title>" --in <this change>`.
-     `yass status` lists them; say here what order they go in and why. -->
+     `yass status` lists them; say here what order they go in and why, and which milestones are still to be split. -->
 
 ## Validation
 <!-- How the whole thing is verified before it's called done: suites, platforms, manual passes. -->
