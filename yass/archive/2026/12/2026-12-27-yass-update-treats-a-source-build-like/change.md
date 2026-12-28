@@ -4,6 +4,7 @@ source:
 follows: 2026-10-08-yass-update-the-binary-updates-itself
 blocked:
 created: 2026-12-28T03:13:42Z
+archived: 2026-12-28T03:19:55Z
 ---
 # yass update treats a source build like any other install
 
