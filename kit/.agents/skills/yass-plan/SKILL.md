@@ -19,6 +19,7 @@ Planning mostly runs on its own. The human made the big calls while shaping: tur
    - Cover the edges that matter: empty, error, offline, slow, denied permission, killed mid-way.
    - Prefer automated checks; `manual:` only when automation is unreasonable.
    - A harness plan is usually a list of steps. Write criteria; don't relabel the steps.
+   - Research has no behavior to observe, so it's never a criterion. What a spike finds goes in `design.md` when it settles one of the plan's calls, and otherwise in a write-up outside YASS (the repo's docs, a pull request) that a later change can name as its `source:`.
 4. **Hard-to-undo calls** (data model, dependencies, architecture, security, public API) go in `design.md`, with at least two real options and who decided. `yass new … --design` creates it with a new change; for an existing one, `yass template design > <change folder>/design.md` and replace `{{title}}`.
 5. **Validation:** how the whole change is verified before it's called done.
 6. **Its pull request** leads in plain words with the approach and what will count as done; criterion and piece IDs go in the collapsed tracking block (`yass-work`, "Write pull requests and commits for people").
@@ -26,11 +27,12 @@ Planning mostly runs on its own. The human made the big calls while shaping: tur
 
 ## Split into pieces
 For anything bigger than one pull request. A small change needs neither pieces nor a plan: its `change.md` Steps and Acceptance are enough.
+- **Split as far as you can see, and no further.** Cut the pieces of the milestone that's built next. Leave a later milestone unsplit until it's reached, unless its split is already clear or several people or agents will build it at once. The plan's criteria are the map of what's left: one that no piece delivers yet stays open, so the change can't read as done with work unsplit.
 - `yass new "<piece title>" --in <change> [--goal "…"]` for each piece. Pieces nest one level deep.
 - One reviewable story per piece, with the main branch green after each. Thin vertical slices beat layers; shared foundations go first.
 - A branch working on a piece changes only that piece's folder (and code), so parallel branches never touch the same file; the hook warns when a commit with code reaches past it.
 - In each piece's `## Acceptance`, name the plan criteria it delivers (`Delivers AC1, AC3–AC5`), plus anything specific to the piece. `yass status` counts a criterion done once every piece delivering it is, and `yass archive` ticks it, so don't plan a closing commit for the parent.
-- Under `## Pieces` in `plan.md`, say what order they go in and why. When a piece truly can't start before another is done, also set its `blocked:` to that piece's folder.
+- Under `## Pieces` in `plan.md`, say what order they go in and why, and which milestones are still to be split. When a piece truly can't start before another is done, also set its `blocked:` to that piece's folder.
 
 ## With a tracker
 When the yass folder has a `tracker:` (in its `settings.yaml` or `yass.yaml`), update it at these moments and no others: planning starts on a card that shaping hasn't already moved, and the plan's pull request goes up and merges. For each new piece, look for a card that clearly covers it and make that its `source:`; if two might fit, ask; with none, leave it, and never create one. When the human says a card changed, read it and propose plan revisions.
