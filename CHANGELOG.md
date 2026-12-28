@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Trying YASS from source follows the same flow as a release.** `yass update` now treats a binary built with `go install` or from a clone like any other install. A newer release is installed over it, and it says it replaced a source build. A build already past the latest release has nothing to install, where it used to fail with "never downgrades", and is told how to pick up newer source. In a repo whose YASS files a source build wrote, `yass update`, `yass status` and `yass upgrade` say so and name the commit to build, where they used to send you after a release that doesn't exist. Before this, `yass update` left source builds alone.
+
 ## 0.6.1 (2026-11-15)
 The playbooks do the same job in two-thirds of the words: every rule is said once, detail an agent doesn't need is gone, and text used only in some setups is read only then.
 - **Shorter playbooks, same rules.** The seven playbooks went from about 9,100 words to about 6,300. Each rule is stated once instead of in several playbooks, instructions a capable agent doesn't need are gone (git recipes in `yass-log`, a fixed report layout in `yass-status`), and each description says when to use the playbook instead of walking through its steps. `yass-work` has a section of its own for work with no change, and one for writing pull requests.

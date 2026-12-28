@@ -163,8 +163,8 @@ func upgradeFiles() (int, error) {
 		}
 		switch action {
 		case actNewer:
-			fmt.Fprintf(os.Stderr, "yass: %s was written by yass %s, newer than this one (%s); `yass update` gets that version, then run yass upgrade\n",
-				r.disp(t.path), stamp, binVersion)
+			fmt.Fprintf(os.Stderr, "yass: %s was written by yass %s, newer than this one (%s); %s, then run yass upgrade\n",
+				r.disp(t.path), stamp, binVersion, getNewer(stamp))
 			return 1, nil
 		case actWrite:
 			write = append(write, t)
@@ -259,6 +259,15 @@ func repoVersion(r *Repo) string {
 	return newest
 }
 
+// getNewer says how to get the yass that stamped a file newer than this binary: yass update for a
+// release, and a build from source for a stamp no release carries.
+func getNewer(stamp string) string {
+	if sourceVersion(stamp) {
+		return fromSource(stamp)
+	}
+	return "`yass update` gets that version"
+}
+
 // versionNote is yass status's one line about versions: whether this binary is older than the
 // version that wrote the repo's YASS files (upgrade the binary), or newer (yass upgrade would
 // upgrade them). It only reads the files at the repo root and the user folder's playbooks, so
@@ -284,7 +293,7 @@ func versionNote(r *Repo) string {
 	}
 	switch {
 	case newest != "":
-		return fmt.Sprintf("YASS's files here were written by yass %s, newer than this one (%s); `yass update` gets that version", newest, binVersion)
+		return fmt.Sprintf("YASS's files here were written by yass %s, newer than this one (%s); %s", newest, binVersion, getNewer(newest))
 	case older:
 		return fmt.Sprintf("YASS's files here are older than this yass (%s); `yass upgrade` would upgrade them", binVersion)
 	}

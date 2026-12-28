@@ -50,6 +50,8 @@ go build -o bin/yass ./cmd/yass
 ./install.sh
 ```
 
+A build from `main` carries what the next release will: `go install github.com/donjaime/yass/cmd/yass@main` gets one without a clone. Either way the rest is the same as for a release: `yass init` or `yass upgrade` in a repo, and [`yass update`](#1-the-binary-yass-update) when a newer release is out. A source build calls itself by the commit it came from (`0.6.2-0.<time>-<commit>`), which sorts after the release before it and before the next one, so that release replaces it.
+
 ### Put it on your PATH
 
 You, your agents and the git hook all run `yass` by name, so the folder it's in has to be on your PATH. `install.sh` says whether it is. If it isn't, it prints the line that adds it for your shell; `~/.local/bin` isn't on PATH by default on macOS. For zsh:
@@ -94,7 +96,7 @@ Running `yass init` again writes only what's missing and keeps the rest; to brin
 
 ### Joining a repo that already uses YASS
 
-Its files are committed, so you need only the binary: [install](#install) it and run `yass status` in the repo. If the repo is on a newer YASS than your binary, `yass status` says so, and `yass update` gets that version.
+Its files are committed, so you need only the binary: [install](#install) it and run `yass status` in the repo. If the repo is on a newer YASS than your binary, `yass status` says so, and `yass update` gets that version. If a source build wrote the repo's files, there's no release to get: `yass status` names the commit to [build from source](#from-source).
 
 ### With your agent
 
@@ -122,9 +124,10 @@ Read the [release notes](https://github.com/donjaime/yass/releases) first: befor
 
 `yass update --check` shows what it would do, changing nothing.
 
-- **Which version:** inside a repo whose YASS files are newer than your binary, exactly that version, so you match your team; otherwise the latest release. When a newer release exists than the one it installs, it says so: `yass update --latest` gets it. `--version vX.Y.Z` picks one. It never downgrades.
+- **Which version:** inside a repo whose YASS files are newer than your binary, exactly that version, so you match your team; otherwise the latest release. When a newer release exists than the one it installs, it says so: `yass update --latest` gets it. `--version vX.Y.Z` picks one. It never downgrades, and it never goes looking for a version only a source build has: in a repo whose files a source build wrote, it says so and offers the latest release.
 - **What it checks:** it refuses unless the download matches the release's `checksums.txt`. With the [GitHub CLI](https://cli.github.com) installed and signed in, it also verifies the release's signed build provenance (`gh attestation verify`), and refuses if that fails; without it, it says provenance wasn't checked. `--require-provenance` refuses to install without that check. The new binary must run and report the version asked for before it replaces the old one, which happens by a rename in the same folder (on Windows, the old one is set aside as `yass.exe.old` and removed on the next run).
-- **When it won't:** a binary built with `go install` or from a clone isn't replaced; it prints `go install github.com/donjaime/yass/cmd/yass@<version>`, or how to rebuild the clone. A binary in a folder you can't write to: rerun with permission to write there, or install into a folder of your own. From a release before 0.4.0, which has no `yass update`, [install](#install) again once.
+- **A binary built from source** (`go install`, or a clone) follows the same flow. A newer release is installed over it, and `yass update` says it replaced a source build: what that build had beyond the release is gone until you build again. When the build is already past the latest release, there's nothing to install, and it prints how to pick up newer source instead.
+- **When it won't:** a binary in a folder you can't write to: rerun with permission to write there, or install into a folder of your own. From a release before 0.4.0, which has no `yass update`, [install](#install) again once.
 
 `yass --version` shows what you have.
 
@@ -135,7 +138,7 @@ Run it from anywhere in the repo. It finds every YASS file from the repo root do
 What it does with each file depends on the version stamped in it:
 - **Older, or no stamp** (files written by v0.2 or earlier): replaced with this binary's version. A skills folder also gets any playbook it's missing.
 - **The same version:** left alone. When nothing needs doing, it says everything is already up to date.
-- **Newer:** nothing is written, and it says to run `yass update` first. `yass upgrade` never downgrades.
+- **Newer:** nothing is written, and it says to run `yass update` first, or to build from source when a source build wrote the files. `yass upgrade` never downgrades.
 
 Your changes, `yass.yaml` and anything outside the `yass:begin`/`yass:end` markers in `AGENTS.md` are left alone. Hand edits to YASS's own files are replaced; since they're committed, the diff shows them. Files outside version control (user-folder playbooks) are labeled as such in the list of what it wrote.
 

@@ -62,10 +62,22 @@ type updatePlan struct {
 	bin, repo, latest string // semver with a v; repo is "" outside a repo that uses YASS
 	target            string // what it would install
 	why               string // "to match this repo", "the latest release", …
+	ahead             bool   // the binary is newer than anything there is to install
+	repoSource        bool   // the repo's files are newer than the binary and a source build wrote them
+}
+
+// sourceVersion says whether a version came from a source build rather than a release: a
+// pseudo-version (a clone between tags), one with build metadata (+dirty, a snapshot), or -dev.
+// No release is published under such a version, so yass update never goes looking for one.
+func sourceVersion(v string) bool {
+	v = semverOf(v)
+	return v != "" && (module.IsPseudoVersion(v) || semver.Build(v) != "" || semver.Prerelease(v) == "-dev")
 }
 
 func planUpdate(a *args, bin, repo, latest string) (updatePlan, error) {
 	p := updatePlan{bin: bin, repo: repo, latest: latest}
+	repoAhead := repo != "" && (bin == "" || semver.Compare(repo, bin) > 0)
+	p.repoSource = repoAhead && sourceVersion(repo)
 	switch {
 	case a.v["version"] != "":
 		p.target, p.why = semverOf(a.v["version"]), "as asked"
@@ -74,26 +86,42 @@ func planUpdate(a *args, bin, repo, latest string) (updatePlan, error) {
 		}
 	case a.b["latest"]:
 		p.target, p.why = latest, "the latest release"
-	case repo != "" && (bin == "" || semver.Compare(repo, bin) > 0):
+	case repoAhead && !p.repoSource:
 		p.target, p.why = repo, "to match this repo's YASS files"
 	default:
 		p.target, p.why = latest, "the latest release"
 	}
 	if bin != "" && semver.Compare(p.target, bin) < 0 {
-		return p, fmt.Errorf("%s is older than this yass (%s); yass update never downgrades", p.target, bin)
+		if a.v["version"] != "" {
+			return p, fmt.Errorf("%s is older than this yass (%s); yass update never downgrades", p.target, bin)
+		}
+		p.ahead = true // a source build past the latest release: nothing to install, and no error
 	}
 	return p, nil
 }
 
 func plain(v string) string { return strings.TrimPrefix(v, "v") }
 
-// sourceBuild says how to update a binary that wasn't built by the release workflow: a version
-// that's a release tag came from go install; anything else (a pseudo-version, +dirty, dev) from a clone.
-func sourceBuild(target string) string {
-	if v := semverOf(binVersion); v != "" && !module.IsPseudoVersion(v) && semver.Build(v) == "" {
-		return fmt.Sprintf("it was built with go install; update it the same way: go install github.com/donjaime/yass/cmd/yass@%s", target)
+// newerSource says how a binary that wasn't built by the release workflow picks up newer source:
+// a version that's a release tag came from go install; anything else (a pseudo-version, +dirty,
+// dev) from a clone.
+func newerSource() string {
+	if v := semverOf(binVersion); v != "" && !sourceVersion(v) {
+		return "go install github.com/donjaime/yass/cmd/yass@main"
 	}
-	return fmt.Sprintf("it was built from a clone; update it there: git pull (or git checkout %s), then go build -o bin/yass ./cmd/yass", target)
+	return "in your clone, git pull, then go build -o bin/yass ./cmd/yass && ./install.sh (without a clone: go install github.com/donjaime/yass/cmd/yass@main)"
+}
+
+// fromSource says how to get a yass that matches files a source build stamped: there is no release
+// to download, so it names the commit when the stamp carries one.
+func fromSource(stamp string) string {
+	at := ""
+	if v := semverOf(stamp); module.IsPseudoVersion(v) {
+		if rev, err := module.PseudoVersionRev(v); err == nil {
+			at = " at commit " + rev + " or later"
+		}
+	}
+	return "that's a source build, not a release: build yass from source" + at + " (docs/install.md, \"From source\"), or wait for the release that includes it"
 }
 
 func cmdUpdate(a *args) (int, error) {
@@ -107,8 +135,9 @@ func cmdUpdate(a *args) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	source := binChannel != "release"
 	kind := "release build"
-	if binChannel != "release" {
+	if source {
 		kind = "built from source"
 	}
 	fmt.Printf("yass %s (%s, %s/%s)\n", binVersion, kind, runtime.GOOS, runtime.GOARCH)
@@ -116,23 +145,36 @@ func cmdUpdate(a *args) (int, error) {
 		fmt.Printf("this repo's YASS files: %s\n", plain(repo))
 	}
 	fmt.Printf("latest release: %s\n", plain(latest))
+	if p.repoSource {
+		fmt.Printf("this repo's YASS files are newer than this yass, and %s\n", fromSource(repo))
+	}
+	replacing := ""
+	if source {
+		replacing = ", replacing this source build"
+	}
 	upToDate := bin != "" && semver.Compare(p.target, bin) == 0
 	installed := false
 	switch {
 	case upToDate:
 		fmt.Printf("yass is up to date (%s)\n", plain(bin))
-	case binChannel != "release":
-		fmt.Printf("yass update won't replace this binary: %s\n", sourceBuild(p.target))
+	case p.ahead:
+		fmt.Printf("this yass is ahead of the latest release (%s): nothing to install\n", plain(latest))
 	case a.b["check"]:
-		fmt.Printf("yass update would install %s (%s)\n", plain(p.target), p.why)
+		fmt.Printf("yass update would install %s (%s)%s\n", plain(p.target), p.why, replacing)
 	default:
-		fmt.Printf("installing %s (%s) …\n", plain(p.target), p.why)
+		fmt.Printf("installing %s (%s)%s …\n", plain(p.target), p.why, replacing)
 		how, err := install(p.target, a.b["require-provenance"])
 		if err != nil {
 			return 0, err
 		}
 		fmt.Printf("installed yass %s (%s)\n", plain(p.target), how)
+		if source {
+			fmt.Printf("it replaced a source build (%s): what that build had beyond %s is gone until you build from source again\n", binVersion, plain(p.target))
+		}
 		installed = true
+	}
+	if source && (upToDate || p.ahead) {
+		fmt.Printf("to pick up newer source: %s\n", newerSource())
 	}
 	if semver.Compare(latest, p.target) > 0 && !a.b["latest"] && a.v["version"] == "" {
 		fmt.Printf("%s is newer: `yass update --latest` gets it; then run `yass upgrade` in each repo and commit the diff (chore: upgrade YASS)\n", plain(latest))

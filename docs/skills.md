@@ -48,7 +48,7 @@ Brings YASS up to date on two levels: the `yass` binary on this machine, and YAS
 - **Reads:** `yass update --check` (the binary's version and how it was built, the repo's YASS version, the latest release, what would be installed).
 - **Runs:** `yass update` (with `--latest` only when the human wants the repo upgraded past the team's version), then `yass upgrade`; `git status` and a diff summary.
 - **Writes:** the `yass` binary, through `yass update`, which verifies it first; YASS's files in the repo, through `yass upgrade`. Commits only with latitude: a layout migration in its own commit, then `chore: upgrade YASS`.
-- **Human gates:** asks before downloading a binary, unless it has latitude to; never works around a failed checksum or provenance check, and never fetches a binary another way. A source build's update command (`go install`, a clone rebuild) runs only when the human says so.
+- **Human gates:** asks before downloading a binary, unless it has latitude to; never works around a failed checksum or provenance check, and never fetches a binary another way. Says so before a release replaces a binary built from source; rebuilding from source (`go install`, a clone) runs only when the human says so.
 
 ## yass-shape
 
