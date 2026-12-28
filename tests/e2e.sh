@@ -1023,7 +1023,38 @@ cd "$W"
 has   "outside a repo: no repo line, and the latest" "would install 0.6.0 \(the latest release\)" "$R4" update --check
 hasnt "…no repo line" "this repo" "$R4" update --check
 cd "$W/e2e/update"
-has   "a go install build isn't replaced, and gets its command" "won't replace this binary: it was built with go install; .*go install github.com/donjaime/yass/cmd/yass@v0.5.0" "$(vbin 0.4.0)" update --check
+# source builds follow the same flow: a go install build carries a release tag, a clone build a pseudo-version
+SRCREV=d8c218e1312b; SRC_OLD="$(vbin "0.5.1-0.20261228030332-$SRCREV")"; SRC_NEW="$(vbin "0.6.1-0.20261228030332-$SRCREV")"
+OUT="$("$(vbin 0.4.0)" update --check)"
+has   "a go install build says how it was built" "^yass 0.4.0 \(built from source, " echo "$OUT"
+has   "…and --check says it would be replaced, like a release build" "^yass update would install 0.5.0 \(to match this repo's YASS files\), replacing this source build$" echo "$OUT"
+has   "…changing nothing" "^yass 0.4.0$" "$(vbin 0.4.0)" version
+has   "a clone build behind the latest release would be replaced by it" "^yass update would install 0.6.0 \(the latest release\), replacing this source build$" "$SRC_OLD" update --check
+hasnt "…with nothing about newer source, since there's a release to install" "to pick up newer source" "$SRC_OLD" update --check
+OUT="$("$SRC_NEW" update --check)"
+has   "a clone build past the latest release is ahead of it, with nothing to install" "^this yass is ahead of the latest release \(0.6.0\): nothing to install$" echo "$OUT"
+has   "…and is told how to pick up newer source in the clone" "^to pick up newer source: in your clone, git pull, then go build -o bin/yass ./cmd/yass && ./install.sh \\(without a clone: go install github.com/donjaime/yass/cmd/yass@main\\)$" echo "$OUT"
+run_ok "…exiting 0" "$SRC_NEW" update --check
+run_ok "…and so does a plain update" "$SRC_NEW" update
+run_ok "…and --latest" "$SRC_NEW" update --latest
+has   "…which leaves the binary alone" "^yass 0.6.1-0.20261228030332-$SRCREV$" "$SRC_NEW" version
+OUT="$("$(vbin 0.6.0)" update --check)"
+has   "a go install build at the latest release is up to date" "^yass is up to date \(0.6.0\)$" echo "$OUT"
+has   "…and is told how to pick up newer source with go install" "^to pick up newer source: go install github.com/donjaime/yass/cmd/yass@main$" echo "$OUT"
+hasnt "a release build is told nothing about source" "newer source|source build" "$R6" update --check
+# a repo whose YASS files a source build wrote: there's no such release to match
+newrepo "$W/e2e/update-src"; "$SRC_NEW" init >/dev/null
+OUT="$("$R4" update --check)"
+has   "in a repo a newer source build stamped, update says so, naming the commit" "^this repo's YASS files are newer than this yass, and that's a source build, not a release: build yass from source at commit $SRCREV or later" echo "$OUT"
+has   "…and would install the latest release, not the source build's version" "^yass update would install 0.6.0 \(the latest release\)$" echo "$OUT"
+OUT="$("$R6" update --check)"
+has   "…a binary at the latest release is up to date there" "^yass is up to date \(0.6.0\)$" echo "$OUT"
+has   "…and still hears the files came from a source build" "that's a source build, not a release" echo "$OUT"
+has   "yass status's note says the files came from a source build" "^note: YASS's files here were written by yass 0.6.1-0.20261228030332-$SRCREV, newer than this one \(0.6.0\); that's a source build, not a release: build yass from source at commit $SRCREV or later" "$R6" status
+hasnt "…and doesn't send anyone to yass update for it" "yass update. gets that version" "$R6" status
+fails "yass upgrade refuses there, saying the same" "newer than this one \(0.6.0\); that's a source build, not a release: build yass from source at commit $SRCREV or later .*, then run yass upgrade" "$R6" upgrade
+hasnt "the source build itself has no note there" "^note: YASS's files" "$SRC_NEW" status
+cd "$W/e2e/update"
 { kill "$RELPID"; wait "$RELPID"; } 2>/dev/null; RELPID=""
 fails "unreachable releases: it says so, naming where it looked" "couldn't reach http://127.0.0.1" "$R4" update --check
 unset YASS_RELEASES_URL
@@ -1085,6 +1116,18 @@ fresh >/dev/null
 has   "installing past the repo says to upgrade it next, and that teammates follow" "^next: this repo's YASS files are older \(0.5.0\); run .yass upgrade. here and commit the diff \(chore: upgrade YASS\), and teammates then need yass 0.6.0 too" upd "$NOGH" update --latest
 fresh >/dev/null
 hasnt "…matching the repo, there's nothing next" "^next:" upd "$NOGH" update
+fresh "$SRC_OLD" >/dev/null; OUT="$(upd "$NOGH" update 2>&1)"
+has   "a clone build is replaced by a newer release" "^installed yass 0.6.0 \(checksum verified" echo "$OUT"
+has   "…and update says it replaced a source build, and what that costs" "^it replaced a source build \(0.5.1-0.20261228030332-$SRCREV\): what that build had beyond 0.6.0 is gone until you build from source again$" echo "$OUT"
+has   "…the release now runs in its place" "^yass 0.6.0$" "$W/inst/yass" version
+has   "…as a release build" "^yass 0.6.0 \(release build, " upd "$NOGH" update --check
+fresh "$(vbin 0.4.0)" >/dev/null; OUT="$(upd "$NOGH" update 2>&1)"
+has   "a go install build is replaced too, matching the repo" "^installed yass 0.5.0 " echo "$OUT"
+has   "…and is told the same" "^it replaced a source build \(0.4.0\)" echo "$OUT"
+has   "…the release now runs in its place" "^yass 0.5.0$" "$W/inst/yass" version
+fresh "$SRC_NEW" >/dev/null
+fails "an older --version is refused for a source build too" "v0.5.0 is older than this yass .*; yass update never downgrades" upd "$NOGH" update --version v0.5.0
+has   "…and the binary is unchanged" "^yass 0.6.1-0.20261228030332-$SRCREV$" "$W/inst/yass" version
 fresh >/dev/null
 { kill "$RELPID"; wait "$RELPID"; } 2>/dev/null; RELPID=""
 run_fail "releases unreachable: refused" upd "$NOGH" update
