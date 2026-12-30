@@ -45,10 +45,11 @@ For Jira or anything else, YASS learns the team's workflow once and keeps it in 
 2. **You need a tool for the tracker.** With none, say so and stop. Never ask for a key or token in chat.
 3. **Interview the human,** briefly:
    - which project, team or board this yass folder's work belongs to;
-   - how work maps: one issue per top-level change? Pieces as sub-tasks, stories under an epic, or nothing? Which issue types?
+   - how work maps: which issues do changes start from? Are pieces sub-tasks, stories under an epic, or nothing?
    - which status or transition matches each moment in the table in `trello.md` (beside this file);
-   - what to comment, when, and what to leave alone (fields, assignees, sprints, anything their process owns);
-   - whether, and how, to create an issue for a new top-level change that has none (pieces never get one).
+   - what to comment, when, and what to leave alone (fields, assignees, sprints, anything their process owns).
+
+   Write a rule for creating issues only if they ask.
 4. **Write it into `team.md`** under `## Project management`: each of those moments with what to do in their system, plus any rule they gave. Create the file if there's none (`# <yass folder>: team memory`, then that section). Show it to them and fix what they correct.
 5. **Store only identifiers** under `tracker:` in the folder's `settings.yaml`, named after the tool (`jira: {site: https://acme.atlassian.net, project: PAY}`): links and keys, nothing about the process. YASS never checks them.
 6. **Nowhere else:** not your harness's memory, `yass me`, `AGENTS.md`, `yass.yaml` or a playbook. The workflow is the team's, so it lives with the team's plans.
@@ -56,4 +57,4 @@ For Jira or anything else, YASS learns the team's workflow once and keeps it in 
 The other playbooks then do what `team.md` says at each moment, with the same check before each change of status as `trello.md` describes: the issue should be where the last moment left it.
 
 ## The Trello workflow
-It's in `trello.md`, beside this file: which moments move a card or add a comment, the check before every move, and the rules for cards. The other playbooks read it whenever a change's yass folder has a Trello board.
+It's in `trello.md`, beside this file, where the other playbooks read it.
