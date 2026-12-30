@@ -14,7 +14,7 @@ description: Build a YASS change you've been pointed at. Resume from its Log, bu
 1. **Orient.** `yass me` says who you're working for and which yass folders are theirs. Your change is the one named in the request (names can be shortened: `yass status queue`) or the one this session is already on. Nothing else counts.
    - **Pointed at none:** show `yass status` and ask which.
    - **Pointed at a `not started` change:** a human naming it is the go-ahead to build its plan. If you can see the plan is still in review (its pull request is open, or it's only on a branch), say so before you start.
-   - **Pointed at a large change whose next criteria have no piece yet:** cut the next piece yourself (`yass new "<title>" --in <change>`): one pull request's worth of the earliest milestone with criteria no piece delivers, named in its `Delivers` box, with why you cut it there in its Decisions. Its folder can land with the code that builds it. If others may be building this change too, ask for the milestone to be split first (`yass-plan`), so nobody cuts the same piece twice.
+   - **Pointed at a large change whose next criteria have no piece yet:** cut the next piece yourself (`yass new "<title>" --in <change>`): one pull request's worth of the earliest milestone with criteria no piece delivers. Write its detail there, a `Delivers` box only for criteria it finishes, and why you cut it there in its Decisions. Its folder can land with the code that builds it. If others may be building this change too, ask for the milestone to be split first (`yass-plan`), so nobody cuts the same piece twice.
    - **Work that has no change:** see "Work with no change" below.
    - **Put in charge of choosing** (a fully autonomous run): pick deliberately. Before starting a `not started` change, check its plan was approved, or approve it yourself if you've been allowed to. Record the choice, and any approval, in its `## Decisions` with yourself as who.
 2. **Load.** `yass status <change>` lists its files and open boxes. Read `change.md` and resume from the last **Next:** in its Log. For a piece, also read the parent's intent files (`prd.md`, `design.md`) and `plan.md`.
@@ -22,7 +22,6 @@ description: Build a YASS change you've been pointed at. Resume from its Log, bu
    - Mark a box `[/]` when you start it and `[x]` once it's verified (Steps, Acceptance, and a large change's plan criteria when it has no pieces). Stopping partway leaves it `[/]`. A Step you no longer need can be dropped (`[-]`), with a reason in Decisions.
    - On a piece, change only that piece's folder, its `Delivers` box included. The parent needs no closing commit: `yass status` counts the criteria its pieces deliver, and `yass archive` ticks them.
    - Append real choices to `## Decisions`: `- <decision> - <why> (<who>, <YYYY-MM-DD>)`.
-   - `## Steps` is your checklist: keep it current.
 4. **Don't move the goalposts.** `prd.md`, `design.md`, plan text, a Goal and acceptance criteria (dropping one included) never change alongside code. If they're wrong, see "Intent changes mid-build".
 5. **Out of scope?** Note it in the Log, or file it wherever this repo tracks issues. Don't build it.
 6. **Waiting on another change?** Set `blocked: <its folder>` (several, comma-separated), say so in the Log, and stop; it clears itself once that change is done. `waiting on:` in `yass status` means the same for your change: say so rather than building around it.
@@ -53,7 +52,7 @@ The progress line is `yass status <change> --brief`; with plans kept elsewhere, 
 ## Work with no change
 Not every pull request needs one. Pick the least ceremony that fits:
 - **Unambiguous intent** (a trivial fix, a mechanical cleanup, a one-off: its intent fits in the pull request's description and can be reviewed with the code): build it and open one pull request that says what and why. Trivial work needs no question; otherwise say in a line that you're skipping the ceremony.
-- **Shaped, no change** (`yass-shape` ended in a brief the human approved): build from the brief, with no change folder, boxes, Log, Decisions or separate intent commits. The pull request's description leads with the brief (the problem, what changes, what's out of scope), then how it was checked; in a stack, the bottom one carries the whole brief and each one above says its part. If the work outgrows the brief, stop and say so rather than widening it quietly.
+- **Shaped, no change** (`yass-shape` ended in a brief the human approved): build from the brief, with no change folder, boxes, Log, Decisions or separate intent commits. The pull request's description leads with the brief (the problem, what changes, what's out of scope), then how it was checked; in a stack, the bottom one carries the whole brief and each one above says its part. If the work outgrows the brief (more than a small stack, a call someone else has to approve), stop and say so: it may need a folder.
 - **Intent that deserves discussion, review or approval** (behavior users will notice, a design call, anything you'd want agreed before building): ask whether to start a change, or to shape it and land plain pull requests (`yass-shape` does either). Unattended and told when dispatched not to stop for this: go ahead without one, and say so in the pull request.
 - **Starting a small change** (a bug, a tweak): `yass new "<title>" [--source <issue link>]`, then write its Goal and Acceptance; an approved plan from the harness's plan mode becomes its Goal, Acceptance and Steps. Anything that changes what users can do in a big way, or needs a design call, goes to `yass-shape` first.
 
@@ -63,21 +62,16 @@ When the change's yass folder has a `tracker:` (in its `settings.yaml` or `yass.
 - **Another tracker:** do what the yass folder's `team.md` says under `## Project management`. None there? Run `yass-init`'s interview first, or ask.
 
 ## Intent changes mid-build
-Building often shows the plan is wrong. Don't quietly fix it next to the code, and don't give up either: stack it.
+Building often shows the plan is wrong. Neither fix it quietly next to the code nor give up.
 
-1. **Reason it out.** Write down what should change in the PRD, design, plan, Goal or Acceptance, and why.
-2. **Not confident?** Set `blocked: <reason>` in the frontmatter, say what and why in the Log, and stop for a human.
-3. **Confident?** Put the intent edit on its own branch, cut from where your work branched off, with the reason in `change.md` `## Decisions`. Then rebase your work onto it and keep building against the new plan. Reviewers see the intent change in its own pull request, below the code that depends on it, and can reject it without untangling anything. (Plans in another folder work differently: see `plans-elsewhere.md`.)
-   ```bash
-   git switch -c <work-branch>-intent <base>     # with your in-progress work committed or stashed
-   # edit prd.md / design.md / plan.md / Goal / Acceptance, and add the Decision
-   git commit -m "yass: revise <change>" -- <the intent files>
-   git switch <work-branch>
-   git rebase <work-branch>-intent
-   ```
-   With `gh stack` or a similar tool, use its commands for the same shape.
-4. **Lowering the bar** (dropping or weakening an acceptance criterion) is stacked the same way, but say so plainly in the Decision and the pull request: a human has to agree before it merges.
-5. **Unattended without git latitude:** leave the edits in place, put the commands in the Log's **Next:**, and stop.
+- **A piece cut in this pull request, under a plan that has merged, is still a draft.** Revise its Goal or Acceptance in a commit of its own on the same branch. A new change's Goal and plan aren't drafts: they're approved before the code.
+- **A human reacting to what you built** is approving what they ask for. Keep building with them; once it settles, make one revision covering what they reacted to, with the Decision under their name, stacked as in step 2.
+- **Anything else** goes underneath the code:
+
+1. **Not confident?** Set `blocked: <reason>` in the frontmatter, say what and why in the Log, and stop for a human.
+2. **Confident?** Put the intent edit on its own branch (`<work-branch>-intent`), cut from where your work branched off, with the reason in `change.md` `## Decisions`. Then rebase your work onto it and keep building against the new plan. Reviewers can then reject the intent change, in its own pull request, without untangling the code.
+3. **Lowering the bar** (dropping or weakening an acceptance criterion), in a draft piece too, is said plainly in the Decision and the pull request: a human has to agree before it merges.
+4. **Unattended without git latitude:** leave the edits in place, put the commands in the Log's **Next:**, and stop.
 
 ## Plans in another folder
 When `yass root -v` says `separate` (a `yass.yaml` points outside this repo), plans and code are committed separately, and the routine changes. Read `plans-elsewhere.md`, beside this file, before you load the change. Otherwise skip it.

@@ -6,7 +6,7 @@
 <!-- The shape of the solution. Hard-to-undo calls go in design.md; skip this if the whole design is there. -->
 
 ## Acceptance
-<!-- Per milestone, one observable behavior each:
+<!-- Per milestone, one observable behavior each. At least an outcome for each milestone; detail can wait for its pieces:
 ### M1
 - [ ] AC1 (R1) Given …, when …, then … — verify: <test, flow, or manual steps> -->
 

@@ -14,7 +14,7 @@ There's no separate log file. The record is the `## Decisions` sections of activ
 - **From a decision to its code:** boxes cite the commits they rest on (`— code: a1b2c3d`). With plans kept apart from the code, each code commit also names its change in a `yass:` trailer, and `yass status <change>`, run in the code repo, lists the change's merged commits and, by their `ac:`, each criterion's. That survives squash merges. Say whether each cited commit is merged (into `branch:` from `yass.yaml`, else the default branch).
 - **Decided outside any change:** search commit messages and pull request descriptions. Report those as from the commit or pull request, and say when that's all there is.
 - **When and who:** the files say what, and git says when and who committed it. `git log -S'<distinctive words>'` finds the commit that added a decision line, and `git log -p` on a PRD, plan or design shows how the promise changed. An archived change was moved, so follow its `change.md` across the move (`--follow`).
-- **Squash merges:** a subject ending in `(#N)` is pull request N. Name it next to the commit, and read its description and review when the decision line leaves the why unclear. The change's Goal, PRD and Log help there too.
+- **Squash merges:** a subject ending in `(#N)` is pull request N. Name it next to the commit, and read its description and review when the decision line leaves the why unclear.
 
 ## Report
 Newest first, grouped by change, with the code that carried each decision out when it's cited:

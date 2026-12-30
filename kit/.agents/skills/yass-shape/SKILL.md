@@ -15,26 +15,21 @@ Shaping is a conversation in which a human decides what to build and why: explor
    - Check for earlier and overlapping work: `yass status --archived`, `yass decisions --about "<words>"`, and `yass status` for what's in flight.
 2. **Frame options before requirements.** For a non-trivial problem, sketch 2–3 ways to scope it (appetite, rough solution, risks) and let the human pick. Skip this when the scope is already clear or already picked.
 3. **Decide where it lands,** with the least ceremony that does the job. If the human has said which they want, that's the answer; if it's ambiguous, ask; unattended, create the folder.
-   - **A large change** (a PRD or a design doc here, then a plan): a new feature, component or system, more pull requests than a small stack, or intent that someone outside this conversation has to approve. Carry on below.
+   - **A large change** (a PRD or a design doc here, then a plan): a new feature, component or system, more pull requests than a small stack, something hard to undo, or intent that someone outside this conversation has to approve. Carry on below.
    - **A small change** (one `change.md`): about one pull request's worth, whose Goal and Acceptance should still be agreed, or kept, apart from the code. Hand what you've settled to `yass-work`, which creates it.
    - **Plain pull requests, no change:** the person deciding is in this conversation, the work fits a pull request or a small stack, and nobody will need to resume it from files. See "Shaped, then plain pull requests".
-
-   A folder earns its keep when someone outside the conversation must approve the intent, when the work will span sessions or agents, or when it's hard to undo.
 4. **Create it:** `yass new "<title>" --large [--source <link>] [--follows <archived change>]` (in plan mode, once you can write files again). Fill in `prd.md`, whose comments say what each section needs.
 
-   **From a design doc,** for large or small work: `yass new "<title>" --design [--source <the doc's link>]`, and move the doc in as `design.md`, as written, with no `prd.md` made from it. It has to cover what `yass template prd` asks for, in any layout, or link a PRD: ask for what's missing and add the answers to it.
+   **From a design doc,** for large or small work: `yass new "<title>" --design [--source <the doc's link>]`, and move the doc in as `design.md`, as written, with no `prd.md` made from it. It has to cover what `yass template prd` asks for, in any layout, or link a PRD: ask for what's missing and add the answers to it. With a card too, the card is the `source:`, and where the doc came from goes in Decisions.
 5. **Write the change's one-paragraph Goal** in `change.md`, and the big calls in its `## Decisions` with who made them. A choice the human made in their plan is theirs: credit them.
-6. **Its pull request** leads in plain words with what's proposed and why; requirement IDs go in the collapsed tracking block (`yass-work`, "Write pull requests and commits for people").
-7. **Get a human's go-ahead on the PRD or design doc** before planning, unless your team has told you otherwise. If it came from an approved plan, say what you added or changed beyond it. In a fully autonomous run where approvals are yours, approve it and record that in `## Decisions`.
-8. **Offer `yass-plan` next.** It can use the harness plan's approach too.
+6. **Get a human's go-ahead on the PRD or design doc** before planning, unless your team has told you otherwise. If it came from an approved plan, say what you added or changed beyond it. In a fully autonomous run where approvals are yours, approve it and record that in `## Decisions`.
+7. **Offer `yass-plan` next.** It can use the harness plan's approach too.
 
 ## Shaped, then plain pull requests
 Some work deserves the thinking and none of the bookkeeping: no change folder, no intent reviewed apart from the code, no boxes.
 1. **Write a brief** in the conversation, a few lines: the problem, what changes, what's out of scope, and how we'll know it worked. Write no file for it.
 2. **Get the human's go-ahead** on it.
 3. **Hand it to `yass-work`** ("Shaped, no change"). The brief leads the pull request's description, which is its record: `yass-log` finds decisions there.
-
-If the work outgrows that while it's built (more pull requests than a small stack, a call someone else has to approve), say so: that's the moment to give it a folder.
 
 ## With a tracker
 When the yass folder has a `tracker:` (in its `settings.yaml` or `yass.yaml`), update it at these moments and no others: shaping starts on a card, it's decided the work lands as plain pull requests, and the PRD's pull request goes up and merges. Asked to shape a card, start from its title and description, and give the change the card's title and link (`--source <card link>`). When the human says a card changed, read it and propose PRD revisions.
