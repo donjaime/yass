@@ -1566,5 +1566,23 @@ has   "…inside a team folder, that team's" "^services/web/yass/changes/$TODAY-
 has   "…and a piece goes in its change's folder" "^yass/changes/$TODAY-root-thing/$TODAY-a-piece$" y new "A piece" --in root-thing
 git worktree remove --force "$W/e2e/me-wt"
 
+echo "50. a design doc leads a change, and its boxes aren't progress"
+newrepo "$W/e2e/design-led"; y init --no-agents >/dev/null
+D=$(y new "Design led" --design)
+[ -f "$D/design.md" ] && [ ! -f "$D/prd.md" ] && [ ! -f "$D/plan.md" ] && ok "--design alone adds just the design doc" || bad "--design wrote: $(ls "$D")"
+sub "$D/change.md" '^- \[ \] $' '- [x] Built'
+printf '# Design\n\n- [ ] TODO: ask Sam\n- [x] Sketch\n' > "$D/design.md"
+printf '# PRD\n\n- [ ] **R1** A user can …\n' > "$D/prd.md"
+has   "boxes in design.md and prd.md aren't counted" "progress: 1/1  \(done\)" y status design-led
+hasnt "…or listed as open" "ask Sam" y status design-led
+rm "$D/prd.md"; y template plan > "$D/plan.md"; printf '### M1\n- [ ] AC1 Given a — verify: e2e\n' >> "$D/plan.md"
+has   "a plan.md makes it a large change, and its boxes count" "design-led  \(large\) +1/2 .*next: AC1 Given a" y status
+fails "…and keep it from being archived" "1 box\(es\) still open" y archive design-led
+P=$(y new "First slice" --in design-led); sub "$P/change.md" '^- \[ \] $' '- [x] Delivers AC1'
+printf -- '- [ ] a loose end\n' > "$P/design.md"
+has   "…until a piece delivers them, whatever its own design.md says" "progress: 3/3  \(done\)" y status design-led
+git add -A; git commit -qm "yass: design led"
+run_ok "open boxes in a design doc don't stop the archive" y archive design-led
+
 echo; echo "passed: $pass  failed: $fail"
 [ "$fail" -eq 0 ]

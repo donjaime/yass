@@ -96,9 +96,9 @@
 │   │   └── change.md              <span class="dim">small: goal, acceptance, steps, decisions, log</span>
 │   └── 2026-09-14-offline-sync/
 │       ├── change.md              <span class="dim">large: goal, decisions, log…</span>
-│       ├── prd.md                 <span class="dim">…why and what</span>
+│       ├── prd.md                 <span class="dim">…why and what (or a design doc that covers it)</span>
 │       ├── plan.md                <span class="dim">…how, and acceptance criteria</span>
-│       ├── design.md              <span class="dim">…the hard-to-undo calls (optional)</span>
+│       ├── design.md              <span class="dim">…the design, or just the hard-to-undo calls (optional)</span>
 │       └── 2026-09-16-offline-queue/  <span class="dim">…and PR-sized pieces</span>
 └── <b>archive/</b>                       <span class="dim">finished changes, as they were</span></pre>
   <p>That's the whole system: no database, no server, no integrations to set up. One small CLI, seven playbooks your agent follows, and an optional git hook. It fits the workflow you already have: plans and progress travel in the same commits and pull requests as the code, and YASS never commits for you.</p>
@@ -112,6 +112,7 @@
     <thead><tr><th>You say</th><th>Playbook</th><th>What happens</th></tr></thead>
     <tbody>
       <tr><td>“Let's build offline sync”</td><td><code>yass-shape</code></td><td>a conversation that ends in a PRD you approve</td></tr>
+      <tr><td>“Start a change from this design doc”</td><td><code>yass-shape</code></td><td>your doc leads the change as you wrote it; your agent asks only for what a PRD would say and it doesn't</td></tr>
       <tr><td>“Plan it”</td><td><code>yass-plan</code></td><td>approach, acceptance criteria and PR-sized pieces; nothing gets built yet</td></tr>
       <tr><td>“Fix the double-tap crash” or “Keep going”</td><td><code>yass-work</code></td><td>builds against the acceptance criteria, ticking boxes and logging as it goes, resuming from the last <b>Next:</b></td></tr>
       <tr><td>“Where are we?”</td><td><code>yass-status</code></td><td>progress, blockers, recent decisions, what's ready to archive</td></tr>

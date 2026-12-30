@@ -244,13 +244,18 @@ func mdFiles(dir string) []string {
 	return out
 }
 
-// ownBoxes are the boxes in this folder's own .md files (pieces count separately).
+// ownBoxes are the boxes in this folder's own .md files (pieces count separately), except the PRD's
+// and the design doc's: those say what to build, in whatever shape their author wrote them, and a
+// checkbox there isn't progress.
 func (c *Change) ownBoxes() []fileBox {
+	prose := func(f string) bool { return f == "prd.md" || f == "design.md" }
 	var out []fileBox
 	if c.files != nil {
 		names := make([]string, 0, len(c.files))
 		for f := range c.files {
-			names = append(names, f)
+			if !prose(f) {
+				names = append(names, f)
+			}
 		}
 		sort.Strings(names)
 		for _, f := range names {
@@ -261,6 +266,9 @@ func (c *Change) ownBoxes() []fileBox {
 		return out
 	}
 	for _, f := range mdFiles(c.Path) {
+		if prose(f) {
+			continue
+		}
 		for _, b := range boxes(read(filepath.Join(c.Path, f))) {
 			out = append(out, fileBox{f, b.mark, b.text})
 		}

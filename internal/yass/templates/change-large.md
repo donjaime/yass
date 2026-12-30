@@ -8,7 +8,7 @@ created: {{created}}
 # {{title}}
 
 ## Goal
-<!-- Intent. One paragraph; the detail is in prd.md (why and what) and plan.md (how and acceptance). -->
+<!-- Intent. One paragraph; the detail is in prd.md or design.md (why, what and how) and plan.md (acceptance). -->
 {{goal}}
 
 ## Decisions

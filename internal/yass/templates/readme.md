@@ -2,7 +2,7 @@
 
 Planned work for this part of the repo, managed with YASS (Yet Another Spec System). Code and its docs describe what exists today; this folder describes what's changing.
 
-- `changes/`: active work, one dated folder per change. A small change is a `change.md`. A large one adds `prd.md` (why and what), `plan.md` (how and acceptance), an optional `design.md`, and PR-sized pieces as folders inside it.
+- `changes/`: active work, one dated folder per change. A small change is a `change.md`. A large one adds a `prd.md` (why and what), a `design.md` (how) or both, a `plan.md` (acceptance and the order of the work), and PR-sized pieces as folders inside it.
 - `archive/`: finished changes, moved here as they were, in `<YYYY>/<MM>/` folders by the month they were archived (older archives may sit directly in `archive/`). Never edited; follow-up work is a new change with `follows: <folder>`.
 - `settings.yaml` (optional): this folder's settings (`branch:`, `archive:`, `tracker:`), merged with the `yass.yaml` that points here; where they differ, these win.
 - `team.md` (optional): what the team shares with every teammate's agent, starting with its project management workflow (`## Project management`) for systems other than Trello.
