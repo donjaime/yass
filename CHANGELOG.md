@@ -1,13 +1,16 @@
 # Changelog
 
 ## 0.7.0 (unreleased)
-Trying YASS from source follows the same flow as a release, and a large change no longer has to be cut into all its pieces before anything is built.
+A design doc can lead a change as you wrote it, trying YASS from source follows the same flow as a release, and a large change no longer has to be cut into all its pieces before anything is built.
+- **Start a change from a design doc.** If you already wrote one, it goes in as `design.md`, as written, and nobody rewrites it as a PRD. It covers what a PRD would (why, for whom, what success is, what's out of scope, milestones for large work) or links one; `yass-shape` asks only for what's missing and adds your answers to it. `yass new "<title>" --design` starts one, and adding a `plan.md` makes it a large change that takes pieces. Agents building a piece now read the parent's `design.md`. PRDs work as before, and a change can still have both.
+- **Checkboxes in `prd.md` and `design.md` aren't progress.** A leftover `- [ ] TODO` in a design doc used to count as open work and stop `yass archive`. Only the boxes elsewhere in the change count now.
 - **Trying YASS from source follows the same flow as a release.** `yass update` now treats a binary built with `go install` or from a clone like any other install. A newer release is installed over it, and it says it replaced a source build. A build already past the latest release has nothing to install, where it used to fail with "never downgrades", and is told how to pick up newer source. In a repo whose YASS files a source build wrote, `yass update`, `yass status` and `yass upgrade` say so and name the commit to build, where they used to send you after a release that doesn't exist. Before this, `yass update` left source builds alone.
 - **Split a large change as far as you can see.** `yass-plan` used to create every piece up front. It now cuts the pieces of the milestone that's built next and leaves later milestones until they're reached, unless the split is already clear or several people or agents will build it at once. The plan's criteria stay the map of what's left: one that no piece delivers yet stays open, so the change can't read as done with work unsplit. Pointed at a large change whose next criteria have no piece, `yass-work` cuts the next one itself, and its folder can land with the code that builds it. No CLI change was needed.
 - **Research is never an acceptance criterion.** `yass-plan` says where it goes instead: what a spike finds is written up in `design.md` when it settles one of the plan's calls, and otherwise outside YASS, in the repo's docs or a pull request, which a later change can name as its `source:`.
 
 Migrating:
-- **Run `yass upgrade`** for the new `yass-plan`, `yass-work` and `yass-update` playbooks. Nothing else to set up.
+- **Run `yass upgrade`** for the new `yass-shape`, `yass-plan`, `yass-work` and `yass-update` playbooks. Nothing else to set up.
+- **If you track work with checkboxes in a `prd.md` or `design.md`,** they no longer count, so a change could read as done with some still open. Move them to `plan.md`.
 - **If you relied on `yass update` leaving a source build alone,** it no longer does: when a newer release is out, it installs it over the build. `yass update --check` shows what it would do first.
 
 ## 0.6.1 (2026-11-15)

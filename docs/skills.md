@@ -10,8 +10,8 @@ This page is an index for reviewing what each playbook lets an agent do. The `SK
 |---|---|---|---|---|
 | [`yass-init`](../kit/.agents/skills/yass-init/SKILL.md) | attended | "set up YASS here", "connect our Trello board", "connect Jira"; the Trello workflow the others follow | `yass init`'s files; a yass folder's `settings.yaml`; lists on a blank board | before options and before committing; when a board's lists don't fit |
 | [`yass-update`](../kit/.agents/skills/yass-update/SKILL.md) | attended | "update YASS", or `yass status`'s version note | the `yass` binary; YASS's files in the repo | before downloading a binary, and before committing |
-| [`yass-shape`](../kit/.agents/skills/yass-shape/SKILL.md) | conversation | a new feature, component or system; a harness plan to save; revising a PRD | `prd.md`, `change.md` | to pick a scope, and to approve the PRD |
-| [`yass-plan`](../kit/.agents/skills/yass-plan/SKILL.md) | mostly automated | approach, acceptance criteria, pieces; a harness plan to save; revising a plan | `plan.md`, `design.md`, pieces | no; asks only about real choices the PRD leaves open |
+| [`yass-shape`](../kit/.agents/skills/yass-shape/SKILL.md) | conversation | a new feature, component or system; a design doc to start from; a harness plan to save; revising a PRD or design | `prd.md` or `design.md`, `change.md` | to pick a scope, and to approve the PRD or design doc |
+| [`yass-plan`](../kit/.agents/skills/yass-plan/SKILL.md) | mostly automated | approach, acceptance criteria, pieces; a harness plan to save; revising a plan | `plan.md`, `design.md`, pieces | no; asks only about real choices the PRD or design leaves open |
 | [`yass-work`](../kit/.agents/skills/yass-work/SKILL.md) | attended or unattended | building the one change it's pointed at | code, progress sections, stacked intent fixes | when it isn't pointed at a change, or isn't confident a plan fix is right |
 | [`yass-status`](../kit/.agents/skills/yass-status/SKILL.md) | report | "where are we?" | nothing | no; it lists what needs one |
 | [`yass-log`](../kit/.agents/skills/yass-log/SKILL.md) | report | "why did we…?", "why does this code…?", release notes, retros | nothing | no |
@@ -52,22 +52,22 @@ Brings YASS up to date on two levels: the `yass` binary on this machine, and YAS
 
 ## yass-shape
 
-A conversation where a human decides what to build and why. Turns a problem, or an approved harness plan, into a large change with a PRD, and stops there. Also revises the PRD of an active change.
+A conversation where a human decides what to build and why. Turns a problem, or an approved harness plan, into a large change with a PRD, or starts a change from the human's design doc, and stops there. Also revises the PRD or design of an active change.
 
-- **Reads:** a harness plan if there is one; the relevant code and docs; the archive (`yass status --archived`, `yass decisions --about …`) for earlier work; `yass status` for overlapping work.
-- **Runs:** `yass new "<title>" --large [--source …] [--follows …]`.
-- **Writes:** `prd.md` (why, users and outcomes, requirements `R1…`, non-goals, milestones, open questions); the Goal and `## Decisions` in `change.md`, crediting the human for choices made in their plan. A revision also records its reason in Decisions.
-- **Human gates:** picks among 2–3 scoping options for non-trivial problems, unless the plan already picked; shows the PRD and waits for a go-ahead before planning, *unless your team has told it otherwise*, or a fully autonomous run has put it in charge of approvals (it records that in Decisions). From an approved plan, it points out only what it added. Tells a human about revisions.
-- **Never:** mixes code into PRD edits; edits an archived change (new intent is a new change with `--follows`).
+- **Reads:** a design doc or harness plan if there is one; the relevant code and docs; the archive (`yass status --archived`, `yass decisions --about …`) for earlier work; `yass status` for overlapping work.
+- **Runs:** `yass new "<title>" --large [--source …] [--follows …]`, or `--design` in place of `--large` from a design doc.
+- **Writes:** `prd.md` (why, users and outcomes, requirements `R1…`, non-goals, milestones, open questions), or the human's design doc moved in as `design.md`, as written, plus their answers to what a PRD would say and it doesn't; the Goal and `## Decisions` in `change.md`, crediting the human for choices made in their plan. A revision also records its reason in Decisions.
+- **Human gates:** picks among 2–3 scoping options for non-trivial problems, unless the plan already picked; shows the PRD or design doc and waits for a go-ahead before planning, *unless your team has told it otherwise*, or a fully autonomous run has put it in charge of approvals (it records that in Decisions). From an approved plan, it points out only what it added. Tells a human about revisions.
+- **Never:** rewrites a design doc as a PRD; mixes code into intent edits; edits an archived change (new intent is a new change with `--follows`).
 
 ## yass-plan
 
-Mostly automated: turns an approved PRD into the how (approach, acceptance criteria, design calls, PR-sized pieces) without a back-and-forth, and stops at a written plan. The change stays `not started` until someone points `yass-work` at it. Also revises a plan when reality disagrees.
+Mostly automated: turns an approved PRD or design doc into a plan (approach, acceptance criteria, design calls, PR-sized pieces) without a back-and-forth, and stops at a written plan. The change stays `not started` until someone points `yass-work` at it. Also revises a plan when reality disagrees.
 
-- **Reads:** a harness plan if there is one (checked against the code and PRD, not redone); the change's `prd.md`, the code it touches, its docs. With no change folder yet, hands large work to `yass-shape` and creates small work itself.
-- **Runs:** `yass new "<piece>" --in <change> [--goal …]`; `yass new … --design`, or `yass template design` for an existing change.
-- **Writes:** `plan.md` (approach, `AC1 (R1) Given … — verify: …` per milestone, piece order, validation); `design.md` for hard-to-undo calls (at least two options, who decided); each piece's `change.md`, naming the criteria it delivers. Turns a harness plan's steps into real criteria rather than relabeling them.
-- **Human gates:** asks only when the PRD leaves a real choice open. Tells a human about any revision, and calls out reworded, removed or dropped criteria as lowering the bar. Doesn't wait for approval of a new plan.
+- **Reads:** a harness plan if there is one (checked against the code and PRD, not redone); the change's `prd.md` and `design.md`, the code it touches, its docs. With no change folder yet, hands large work to `yass-shape` and creates small work itself.
+- **Runs:** `yass new "<piece>" --in <change> [--goal …]`; `yass template design` or `yass template plan` for a change without one.
+- **Writes:** `plan.md` (approach, unless the design doc has it; `AC1 (R1) Given … — verify: …` per milestone, piece order, validation); `design.md` for hard-to-undo calls (at least two options, who decided); each piece's `change.md`, naming the criteria it delivers. Turns a harness plan's steps into real criteria rather than relabeling them.
+- **Human gates:** asks only when the PRD or design leaves a real choice open. Tells a human about any revision, and calls out reworded, removed or dropped criteria as lowering the bar. Doesn't wait for approval of a new plan.
 - **Never:** mixes code into plan edits. A revision during a build goes underneath the code (see `yass-work`).
 
 ## yass-work
@@ -75,7 +75,7 @@ Mostly automated: turns an approved PRD into the how (approach, acceptance crite
 Builds the one change it's pointed at and keeps its progress next to the code. Also runs unattended: one change (or piece) per run, stopping instead of asking.
 
 - **Picks:** only the change named in the request, or the one the session is already on. Otherwise it shows `yass status` and asks (unattended: stops). When it's been put in charge of choosing, it picks, checks or gives the plan's approval, and records both in Decisions.
-- **Reads:** the change's `change.md` from the last **Next:** in its Log; for a piece, the parent's `prd.md` and `plan.md`; the code and docs it touches.
+- **Reads:** the change's `change.md` from the last **Next:** in its Log; for a piece, the parent's `prd.md`, `design.md` and `plan.md`; the code and docs it touches.
 - **Runs:** `yass status [<change>]`; `yass new "<title>" [--source …]` for a small, clear request (from a harness plan, if there is one); `yass archive <change>` when the change is `done`, in the pull request that ticks its last box.
 - **Writes:** code; boxes marked `[/]` when started and `[x]` when verified (Steps, Acceptance, and plan criteria the work delivers); `## Decisions`; `## Steps`; a `## Log` entry before stopping. For a new small change, its Goal and Acceptance.
 - **When the plan is wrong:** reasons out the fix. Not confident: sets `blocked:` and stops. Confident: puts the intent edit on its own branch from the work's base, with the reason in Decisions, rebases the work on top, and keeps going. Lowering the bar is stacked the same way but flagged as needing a human before merge.

@@ -10,7 +10,7 @@ YASS is the bridge between your project management system and your code: the mis
 
 **[Install it](#install)**, then [set up a repo](#set-up-a-repo), or see [the YASS page](https://donjaime.github.io/yass/) for the tour.
 
-Work whose intent deserves discussion, review or approval becomes a **change**: a folder that carries as much ceremony as its scope needs, from a one-file bug fix to a feature with a PRD, a plan and a dozen pull requests. Work whose intent is unambiguous (a typo, a mechanical cleanup, a one-off) needs none of it: it's just a good pull request. Progress, decisions and notes live in the folder, so any person or agent, on any harness, can pick up where the last one stopped.
+Work whose intent deserves discussion, review or approval becomes a **change**: a folder that carries as much ceremony as its scope needs, from a one-file bug fix to a feature with a PRD or a design doc, a plan and a dozen pull requests. Work whose intent is unambiguous (a typo, a mechanical cleanup, a one-off) needs none of it: it's just a good pull request. Progress, decisions and notes live in the folder, so any person or agent, on any harness, can pick up where the last one stopped.
 
 ```
 yass/
@@ -19,9 +19,9 @@ yass/
 │   │   └── change.md                       small: goal, acceptance, steps, decisions, log
 │   └── 2026-09-14-offline-sync/
 │       ├── change.md                       large: a slimmer head file (goal, decisions, log)…
-│       ├── prd.md                          …plus why and what
+│       ├── prd.md                          …plus why and what (or a design doc that covers it)
 │       ├── plan.md                         …how, and acceptance criteria
-│       ├── design.md                       …the hard-to-undo calls (optional)
+│       ├── design.md                       …the design, or just the hard-to-undo calls (optional)
 │       ├── 2026-09-16-offline-queue/       …and PR-sized pieces, one level deep
 │       └── 2026-09-24-sync-badge/
 └── archive/2026/10/                        finished changes, moved here as they were, by the month they were archived
@@ -34,7 +34,7 @@ You stay in charge of git: YASS never commits, pushes or opens a pull request un
 ## The rules
 
 1. **YASS describes change, not the current system.** Your code and its docs say what exists today. YASS says what you're changing, why, and how it went. A project that uses YASS from day one ends up with an archive that tells the story of every change worth reviewing (the small stuff is in its pull requests); a project that adopts it later just starts recording from there.
-2. **A change is a folder, and ceremony scales with scope,** starting from none. A simple or unambiguous change is one pull request whose description says what and why; your agent decides, and asks when it isn't sure. Work worth thinking through, but not worth the bookkeeping, is shaped with your agent into a short brief and lands as plain pull requests that lead with it. A bug fix worth agreeing on first is one `change.md`. A new feature, component or system adds `prd.md` and `plan.md`, maybe `design.md`, and splits into PR-sized pieces inside it.
+2. **A change is a folder, and ceremony scales with scope,** starting from none. A simple or unambiguous change is one pull request whose description says what and why; your agent decides, and asks when it isn't sure. Work worth thinking through, but not worth the bookkeeping, is shaped with your agent into a short brief and lands as plain pull requests that lead with it. A bug fix worth agreeing on first is one `change.md`. A new feature, component or system adds a `prd.md`, a `design.md` or both, and a `plan.md`, and splits into PR-sized pieces inside it.
 3. **Progress travels with the code.** Marking boxes in progress or done and appending to `## Log` and `## Decisions` go in the same commits as the code they describe.
 4. **Intent changes get their own commit.** The PRD, the design, the plan's text, and a change's title, Goal and Acceptance, including dropping an acceptance criterion. If the plan turns out wrong, change it on purpose, in a commit someone can review, not quietly next to the code. Mid-build, that means a stacked branch: the intent change underneath, the code rebased on top, so work keeps moving and decisions can still be reviewed apart from execution.
 5. **Done means every box is checked.** Then `yass archive` moves the folder to `archive/<YYYY>/<MM>/`, in the same pull request that ticks the last box. Finishing is separate from merging: a large change spans many branches and pull requests, and feedback can reopen the plan before it's done.
@@ -85,6 +85,7 @@ Then talk to your agent:
 | "Fix the double-tap crash" | `yass-work` | a small change: goal, acceptance, build, tick, log |
 | "Keep going" | `yass-work` | the change this session is already on; `yass-work` never picks one by itself |
 | "Let's build offline sync" | `yass-shape` | a conversation that ends in a PRD you approve |
+| "Start a change from this design doc" | `yass-shape` | the doc leads the change as you wrote it; your agent asks only for what a PRD would say and it doesn't |
 | "Shape this card, then just open a pull request" | `yass-shape`, then `yass-work` | a conversation that ends in a short brief you approve; no change folder, and the brief leads the pull request |
 | "Plan it" | `yass-plan` | approach, acceptance criteria, PR-sized pieces, without much back-and-forth; nothing gets built yet |
 | "Work on offline-queue" | `yass-work` | builds that change, resuming from its Log's last **Next:**; a wrong plan gets fixed on a branch underneath the code |
@@ -140,7 +141,7 @@ yass update                     get a newer yass binary, verified: the repo's ve
 yass upgrade                    bring every YASS file in the repo, and your user folder's playbooks,
                                 up to this binary's version (after yass update)
 yass new "<title>"              a small change
-         [--large] [--design]   …with prd.md and plan.md, and design.md
+         [--large] [--design]   …with prd.md and plan.md, and design.md (--design alone: led by a design doc)
          [--in <change>]        …as a piece of a large change
          [--source gh#41] [--follows <archived>] [--platforms "ios, android"] [--goal "…"]
 yass status [<change>]          what's in flight, progress, next steps, what's blocked, not started or done,
@@ -217,10 +218,10 @@ Tapping Save twice quickly saves one entry and never crashes.
 - **Intent:** the title, `## Goal` and `## Acceptance`. They change only in commits without code.
 - **Progress:** `## Steps` (your working checklist), `## Decisions` (`- <decision> - <why> (<who>, <YYYY-MM-DD>)`; `yass decisions` lists them across every change) and `## Log` (ending in `- Next:`, which `yass status` shows). These change with the code.
 
-A large change has a slimmer `change.md` (goal, decisions, log) and adds:
+A large change has a slimmer `change.md` (goal, decisions, log), and adds a PRD, a design doc or both, then a plan and pieces:
 - **`prd.md`:** why, for whom, measurable outcomes, requirements (`R1`), non-goals, milestones, open questions.
 - **`plan.md`:** approach, acceptance criteria per milestone (`AC1 (R1) Given … — verify: …`), the order of the pieces, validation.
-- **`design.md`** (optional): context, at least two options, the decision and who made it, rollback.
+- **`design.md`:** how, in any layout. Beside a PRD, it can be just the hard-to-undo calls: context, at least two options, the decision and who made it, rollback. With no PRD, it covers what one would, or links one. Start with `yass new "<title>" --design`, move your doc in as written, and add a `plan.md` (`yass template plan`) when the work needs milestones.
 - **Pieces:** PR-sized changes in their own dated folders inside it. Each names the plan criteria it delivers (`- [ ] Delivers AC1, AC3–AC5 in plan.md`). A criterion counts as done in `yass status` once every piece that delivers it is done, and `yass archive` ticks it in the archived `plan.md`, so landing a piece needs no closing commit for the parent. Pieces don't all have to exist up front: a later milestone can be split when it's reached, and its criteria stay open until a piece delivers them. A piece's branch changes only that piece's folder (and code): parallel branches on different pieces then never touch the same file, so they rebase onto each other cleanly, and the hook gives a heads-up when a commit with code reaches past one piece.
 
 ### The queue
@@ -254,7 +255,7 @@ blocked: 2026-09-16-offline-queue
 - **Anything else is a reason** for a human, shown as `BLOCKED:` until someone clears it, as before. That includes text that mentions a change (`waiting on 2026-09-16-offline-queue and legal`).
 - `yass status` warns about a name that looks like a change folder but isn't one, and about changes that wait on each other.
 
-Checkboxes: `[ ]` not started, `[/]` in progress, `[x]` done, `[-]` dropped (say why in Decisions). Progress counts are just these boxes: `[/]` isn't done yet, and `[-]` doesn't count. The same boxes give each change its state in `yass status`: `not started` (no Log entry, nothing in progress or done), in progress, or `done` (every box done or dropped, ready to archive). Archived means finished.
+Checkboxes: `[ ]` not started, `[/]` in progress, `[x]` done, `[-]` dropped (say why in Decisions). Progress counts are just these boxes, outside `prd.md` and `design.md`: `[/]` isn't done yet, and `[-]` doesn't count. The same boxes give each change its state in `yass status`: `not started` (no Log entry, nothing in progress or done), in progress, or `done` (every box done or dropped, ready to archive). Archived means finished.
 
 ## The optional hook
 

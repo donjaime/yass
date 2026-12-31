@@ -9,13 +9,15 @@
 <!-- Who it's for, and measurable targets ("p50 time to log < 5s"). -->
 
 ## Requirements
-<!-- One line each: "- **R1** [M1] A user can …". IDs are never reused. -->
+<!-- Observable, one behavior a line: "- **R1** [M1] A user can …". IDs are never reused. -->
 
 ## Non-goals
-<!-- What this change will not do. Agents treat these as walls. -->
+<!-- Everything you decided not to do. Agents treat these as walls. -->
 
 ## Milestones
+<!-- Slices that each leave users better off. -->
 | Milestone | When it ships, a user can … |
 |---|---|
 
 ## Open questions
+<!-- Anything still undecided. -->

@@ -3,7 +3,7 @@
      anything else is a plan revision in its own commit. -->
 
 ## Approach
-<!-- The shape of the solution. Hard-to-undo calls go in design.md. -->
+<!-- The shape of the solution. Hard-to-undo calls go in design.md; skip this if the whole design is there. -->
 
 ## Acceptance
 <!-- Per milestone, one observable behavior each:

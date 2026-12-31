@@ -10,5 +10,5 @@ Planned work lives in the yass folder's `changes/`, one dated folder per change:
 - Finished means every box is checked; then `yass archive <change>`, as the last commit of the pull request that ticks the last box. Never edit the archive (`archive/` in the yass folder): follow-up work is a new change with `follows: <archived folder>`.
 - If `yass root` is outside this repo, plans and code are committed separately: see `plans-elsewhere.md` in the `yass-work` playbook's folder.
 - When a yass folder has a tracker (`tracker:` in its `settings.yaml`), update it as the Trello workflow says (`trello.md` in the `yass-init` playbook's folder), or, for another tracker, as the folder's `team.md` says under `## Project management`.
-- Also: `yass-init` sets YASS up here or connects a tracker; `yass-update` when `yass status` notes that the `yass` binary and this repo's YASS files are out of step; `yass-shape` or `yass-plan` turn a plan from plan mode into a change.
+- Also: `yass-init` sets YASS up here or connects a tracker; `yass-update` when `yass status` notes that the `yass` binary and this repo's YASS files are out of step; `yass-shape` or `yass-plan` turn a plan from plan mode into a change, and `yass-shape` starts one from a design doc.
 <!-- yass:end -->
