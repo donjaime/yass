@@ -5,7 +5,7 @@ description: Update YASS on this machine and in this repo. Compares the yass bin
 
 # yass-update
 
-`yass` is the YASS CLI, on your PATH. YASS updates on two levels: the `yass` binary, once per machine (`yass update`), and YASS's files in each repo, the playbooks, the `AGENTS.md` section and the hook (`yass upgrade`, then a commit everyone gets). Keep them apart: the first changes this machine, the second changes the repo for the whole team.
+YASS updates on two levels: the `yass` binary, once per machine (`yass update`), and YASS's files in each repo, the playbooks, the `AGENTS.md` section and the hook (`yass upgrade`, then a commit everyone gets).
 
 1. **Check both.** `yass update --check` prints the binary's version and how it was built, the repo's YASS version, the latest release, and what `yass update` would install. Tell the human in a line or two. If nothing is behind, say so and stop.
 2. **The binary.** It downloads a program and replaces the one on this machine, so ask first, unless you've been given latitude for it. Then run `yass update`.
