@@ -4,6 +4,7 @@ source:
 follows: 
 blocked:
 created: 2026-12-30T17:17:16Z
+archived: 2026-12-31T14:21:34Z
 ---
 # Design doc first, criteria late
 
