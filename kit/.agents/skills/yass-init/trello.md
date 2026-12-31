@@ -1,6 +1,6 @@
 # The Trello workflow
 
-The other playbooks follow this whenever a change's yass folder has a Trello board. The card is the change's `source:`; `yass status <change>` prints it with the column the change's state puts it in (`card: <link>  (column: Planning)`). That's where the card should be, not where it is: only the board says where it is. The card hears only about these moments. Everything finer (boxes, the Log, decisions) stays in the change's files.
+The board is where people file and follow big pieces of work, not a mirror of everything YASS tracks. The other playbooks follow this for work that has a card: the change's `source:`, which `yass status <change>` prints with the column the change's state puts it in (`card: <link>  (column: Planning)`). That's where the card should be, not where it is: only the board says where it is. The card hears only about these moments. Everything finer (boxes, the Log, decisions) stays in the change's files.
 
 | When | Move the card | Comment |
 |---|---|---|
@@ -17,8 +17,8 @@ The other playbooks follow this whenever a change's yass folder has a Trello boa
 - **A card worked without a change** (unambiguous intent, YASS skipped): from Will Do straight to Implementing when building starts, with the same pull request comments, and to Done when its pull request merges.
 - **A card shaped without a change** (`yass-shape`, landing as plain pull requests): to Planning when shaping starts, with a comment once it's decided that it will land as pull requests with no change folder; to Implementing when building starts; to Done when its last pull request merges.
 - **Starting from a card:** create the change with the card's title and its link as `source:` (`yass new "<card title>" --source <card link>`).
-- **One card per top-level change.** A piece can have its own card, which moves as its piece does. When a new piece or change clearly covers an existing card, make that card its `source:`; when two might fit, ask.
-- **No card:** for a new top-level change, ask whether to create one, in the column its state implies, and create it only on a yes. Never create a card for a piece: it rolls up to its change's card. Otherwise never create cards, issues or lists.
+- **At most one card per top-level change.** A piece can have its own card, which moves as its piece does. When a new piece or change clearly covers an existing card, make that card its `source:`; when two might fit, ask.
+- **No card is normal:** the change's files track it. Don't ask about one. Create a card only when a human asks for it, in the column its change's state implies.
 - **A card changed on Trello:** when the human says so, read it (description, comments, checklists), compare it with the PRD and plan, and propose revisions through `yass-shape` or `yass-plan`. Nothing flows from the board on its own.
 - **Privacy:** with plans kept outside the repo, never put a board or card link in the code repo (commits, pull request descriptions, `AGENTS.md`). The plans link the card.
 - **Never archive or delete** cards or lists: Trello's archive is the human's.

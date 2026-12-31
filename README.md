@@ -324,7 +324,7 @@ A yass folder can also keep `branch:`, `archive:` and `tracker:` in an optional 
 
 ### The project management system that governs a yass folder
 
-YASS is files in the repo, and it doesn't replace your project management system (Jira, Linear, GitHub Projects, Azure Boards, Trello; [docs/project-management.md](docs/project-management.md) has the workflows). `tracker:`, in the yass folder's `settings.yaml` (or its `yass.yaml`), tells your agent which board or project the yass folder's work belongs to, so it can keep it up to date as changes move. The `yass` binary never calls it; your agent does, through whatever its harness can reach (MCP, an API, a CLI).
+YASS is files in the repo, and it doesn't replace your project management system (Jira, Linear, GitHub Projects, Azure Boards, Trello; [docs/project-management.md](docs/project-management.md) has the workflows). `tracker:`, in the yass folder's `settings.yaml` (or its `yass.yaml`), tells your agent which board or project the yass folder's work belongs to, so it can keep the cards or issues that changes start from up to date. The `yass` binary never calls it; your agent does, through whatever its harness can reach (MCP, an API, a CLI).
 
 ```yaml
 tracker:
@@ -381,7 +381,7 @@ Building software with agents has three layers, and each has a natural owner:
 - **A person and an agent shape the plan together.** What's changing, why, and the acceptance criteria that say when it's done: short enough to review, and agreed before the code is written.
 - **Agents keep the fine-grained progress.** Ticked boxes, decisions and a log sit next to the code, so the next person or agent picks up where the last one stopped.
 
-YASS connects the three. Your agent keeps the board in step at the moments that matter (planning started, a pull request up or merged, building started, done), and everything finer stays in the files. Trello has a built-in workflow; the others get yours, from a one-time interview. The `yass` binary never calls them. See [docs/project-management.md](docs/project-management.md).
+YASS connects the three. When a change starts from a card, your agent keeps the card in step at the moments that matter (planning started, a pull request up or merged, building started, done), and everything finer stays in the files. Trello has a built-in workflow; the others get yours, from a one-time interview. The `yass` binary never calls them. See [docs/project-management.md](docs/project-management.md).
 
 Guardrails, approvals, CI, verification gates, merge strategy and unattended agent loops differ from team to team too, so YASS doesn't own them either. It gives you places to record their results (acceptance criteria with `verify:`, Decisions with who made them, `source:` links to your tracker) and one optional hook for the rule it cares most about. See [docs/comparison.md](docs/comparison.md) for how YASS relates to OpenSpec, Spec Kit and others.
 
